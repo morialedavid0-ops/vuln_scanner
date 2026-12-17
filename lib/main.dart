@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:provider/provider.dart';
-import 'package:vulnerability_scanner/views/home_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'viewmodels/scan_viewmodel.dart';
+import 'views/home_page.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  const supabaseUrl = 'https://acfwzicvervpfbdizxbb.supabase.co';
-  const supabaseKey = 'sb_publishable_anYMuWbwU5XbPzYxfaelBg_REKOmWsv';
 
-  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseKey);
+  try {
+    await Supabase.initialize(
+      url: 'https://acfwzicverpfbdizxbb.supabase.co',
+      anonKey: 'sb_publishable_anYMuWbwU5XbPzYxfaelBg_REKOmWsv',
+    );
+  } catch (_) {
+
+  }
 
   runApp(const MyApp());
 }
@@ -22,9 +28,12 @@ class MyApp extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => ScanViewModel(),
       child: MaterialApp(
-        title: '',
-        theme: ThemeData(primarySwatch: Colors.blue),
+        title: 'VulnGuard',
         debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorSchemeSeed: const Color(0xFF2563EB),
+          useMaterial3: true,
+        ),
         home: const HomePage(),
       ),
     );

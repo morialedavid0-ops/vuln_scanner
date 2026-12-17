@@ -17,12 +17,24 @@ class Signature {
 
   factory Signature.fromJson(Map<String, dynamic> json) {
     return Signature(
-      id: json['id'] as String,
-      softwareName: json['software_name'] as String,
-      signatureHash: json['signature_hash'] as String,
-      structurePattern: Map<String, dynamic>.from(json['structure_pattern']),
+      id: json['id'].toString(),
+      softwareName: json['software_name'] ?? 'Inconnu',
+      signatureHash: json['signature_hash'] ?? '',
+      structurePattern:
+      (json['structure_pattern'] as Map?)?.cast<String, dynamic>() ?? {},
       version: json['version'] as String?,
       description: json['description'] as String?,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'software_name': softwareName,
+      'signature_hash': signatureHash,
+      'structure_pattern': structurePattern,
+      'version': version,
+      'description': description,
+    };
   }
 }

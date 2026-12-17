@@ -7,64 +7,182 @@ class ScanResultPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm = Provider.of<ScanViewModel>(context);
-    final vulnerable = vm.results.where((r) => r.isVulnerable).toList();
-    final safe = vm.results.where((r) => !r.isVulnerable).toList();
+    final vm = context.watch<ScanViewModel>();
+    final results = vm.results;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('📋 Résultats du Scan')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+    final vulnerable = results.where((r) => r.isVulnerable).toList();
+    final safe = results.where((r) => !r.isVulnerable).toList();
+
+    final List<Widget> cards = [
+      Card(
+        elevation: 2,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Summary',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
+              const SizedBox(height: 12),
+              _SummaryRow(
+                label: 'Total analyzed',
+                value: '${results.length}',
+                color: Colors.blueGrey,
+                icon: Icons.folder_open,
+              ),
+              _SummaryRow(
+                label: 'Safe',
+                value: '${safe.length}',
+                color: Colors.green,
+                icon: Icons.check_circle,
+              ),
+              _SummaryRow(
+                label: 'Vulnerable',
+                value: '${vulnerable.length}',
+                color: Colors.red,
+                icon: Icons.warning_amber,
+              ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 24),
+      const Text(
+        'Vulnerable software detected',
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      ),
+      const SizedBox(height: 10),
+    ];
+
+    if (vulnerable.isEmpty) {
+      cards.add(
+        Card(
+          color: Colors.green.shade50,
+          child: const ListTile(
+            leading: Icon(Icons.check_circle, color: Colors.green),
+            title: Text('No vulnerability detected!'),
+          ),
+        ),
+      );
+    } else {
+      for (final r in vulnerable) {
+        cards.add(
           Card(
-            elevation: 4,
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(children: [
-                const Text('Résumé', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 12),
-                Text('Total analysé : ${vm.results.length}', style: const TextStyle(fontSize: 16)),
-                const SizedBox(height: 8),
-                Text('✅ Sûrs : ${safe.length}', style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w600)),
-                Text('⚠️ Vulnérables : ${vulnerable.length}', style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
-              ]),
+            color: Colors.red.shade50,
+            child: ListTile(
+              leading: const Icon(Icons.warning_amber, color: Colors.red),
+              title: Text(
+                r.matchedSignature?.softwareName ?? r.folderName,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text('${r.folderName}\n${r.folderPath}'),
+              isThreeLine: true,
             ),
           ),
-          const SizedBox(height: 24),
-          const Text('🔴 Logiciels vulnérables détectés', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 12),
-          if (vulnerable.isEmpty)
-            const Card(color: Color(0xFFE8F5E9), child: ListTile(
-              leading: Icon(Icons.check_circle, color: Colors.green),
-              title: Text('Aucune vulnérabilité détectée !'),
-            ))
-          else
-            ...vulnerable.map((r) => Card(
-              color: const Color(0xFFFFEBEE),
-              child: ListTile(
-                leading: const Icon(Icons.warning_amber, color: Colors.red, size: 32),
-                title: Text(r.matchedSignature?.softwareName ?? 'Inconnu', style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Chemin : ${r.folderPath}'),
-                    if (r.matchedSignature?.version != null)
-                      Text('Version : ${r.matchedSignature!.version}'),
-                    if (r.matchedSignature?.description != null)
-                      Text('Info : ${r.matchedSignature!.description}'),
-                  ],
-                ),
-                isThreeLine: true,
+        );
+      }
+    }
+
+    cards.add(const SizedBox(height: 24));
+    cards.add(
+      const Text(
+        'Safe folders',
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      ),
+    );
+    cards.add(const SizedBox(height: 10));
+
+    if (safe.isEmpty) {
+      cards.add(
+        const Card(
+          child: ListTile(
+            leading: Icon(Icons.info_outline, color: Colors.grey),
+            title: Text('No safe folder to display yet.'),
+          ),
+        ),
+      );
+    } else {
+      for (final r in safe) {
+        cards.add(
+          Card(
+            color: Colors.green.shade50,
+            child: ListTile(
+              leading: const Icon(Icons.verified_user, color: Colors.green),
+              title: Text(
+                r.folderName,
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-            )),
-          const SizedBox(height: 24),
-          const Text('🟢 Logiciels sûrs', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 12),
-          ...safe.map((r) => ListTile(
-            leading: const Icon(Icons.check_circle, color: Colors.green),
-            title: Text(r.folderName),
-            subtitle: Text(r.folderPath, style: const TextStyle(fontSize: 12)),
-          )),
+              subtitle: Text(r.folderPath),
+            ),
+          ),
+        );
+      }
+    }
+
+    cards.add(const SizedBox(height: 24));
+    cards.add(
+      Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: ElevatedButton.icon(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(Icons.arrow_back),
+            label: const Text('Back to home'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2563EB),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Scan results')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: cards,
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  final IconData icon;
+
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 10),
+          Expanded(child: Text(label)),
+          Text(
+            value,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: color,
+              fontSize: 16,
+            ),
+          ),
         ],
       ),
     );
