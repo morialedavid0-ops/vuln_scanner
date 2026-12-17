@@ -5,7 +5,6 @@ import '../viewmodels/scan_viewmodel.dart';
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
-  /// Shows the About dialog when the button is tapped.
   void _showAbout(BuildContext context) {
     showDialog(
       context: context,
@@ -108,7 +107,6 @@ class ProfilePage extends StatelessWidget {
             color: Colors.green,
           ),
           const SizedBox(height: 20),
-          // About button: opens a details dialog on tap.
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(

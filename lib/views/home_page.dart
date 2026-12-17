@@ -56,7 +56,7 @@ class HomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Top row: History / Statistics (stays at the top)
+
               SizedBox(
                 width: double.infinity,
                 child: Row(
@@ -91,7 +91,6 @@ class HomePage extends StatelessWidget {
               ),
               const SizedBox(height: 28),
 
-              // App icon
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
@@ -114,7 +113,6 @@ class HomePage extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
-              // Title + subtitle
               const Text(
                 'Scan your folders',
                 textAlign: TextAlign.center,
@@ -131,10 +129,8 @@ class HomePage extends StatelessWidget {
                 style: TextStyle(fontSize: 15, color: Color(0xFF64748B)),
               ),
 
-              // Extra spacing: separates the icon group from the actions
               const SizedBox(height: 40),
 
-              // Blue button: update signatures
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 400),
@@ -173,7 +169,6 @@ class HomePage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // Green button: scan a folder
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 400),

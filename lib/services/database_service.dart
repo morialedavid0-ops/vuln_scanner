@@ -23,7 +23,7 @@ class DatabaseService {
         return _localCache.isNotEmpty;
       }
     } catch (e) {
-      // Échec du chargement local
+      
     }
 
     _loadDefaultSignatures();
